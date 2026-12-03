@@ -24,6 +24,14 @@ parameters changed, and the code fixes) see
 | Current runner | this repository: **MATSim 2026.0 / Java 25** |
 | Coordinate system | `Atlantis` (eqasim's projected system; not lon/lat) |
 
+This table describes the original regional eqasim files under
+`scenarios/Simulation_SF/`. The separate user-prepared seismic-study subset at
+`data/raw/matsim/sf_network.xml.gz` is a clipped derivative in EPSG:2227 (US
+survey feet); its paired `sf_plans.xml.gz` contains 11,179 retained agents.
+For seismic spatial analysis, Task 1 assigns EPSG:2227 and reprojects derived
+link geometries to EPSG:26910. Do not use the regional file's `Atlantis` label
+to interpret the clipped derivative's coordinates.
+
 The input files are used **unchanged**. The original
 `scenarios/Simulation_SF/san_francisco_config.xml` is kept only for provenance;
 it does **not** load in MATSim 2026. The runnable config is

@@ -1,0 +1,30 @@
+study_area: "San Francisco"
+crs_metric: "EPSG:26910"
+network_source_crs: "EPSG:2227" # MATSim node/link coordinates are US survey feet.
+earthquake_scenario: "USGS_Hayward_M7.0"
+allow_extrazonal_trips: true
+export_all_links: false
+filter_bridge_by_road_class: true
+bridge_match_max_dist_m: 25.0
+debris_k_ds3: 0.30
+debris_k_ds4: 0.60
+min_clear_width_m: 3.0
+min_residual_width_ratio: 0.15
+mc_realizations: 30
+random_seed: 42
+export_percentiles: [10, 50, 90]
+
+paths:
+  network: data/raw/matsim/sf_network.xml.gz
+  population: data/raw/matsim/sf_plans.xml.gz
+  links: data/processed/sf_links.gpkg
+  boundary: data/raw/matsim/sf_boundary.geojson
+  shakemap: data/processed/hayward_m7_shakemap.gpkg
+  bridges: data/raw/nbi/CA26.json
+  buildings: data/processed/sf_building_footprints.gpkg
+  parcels: data/processed/sf_assessor_parcels.csv
+  liquefaction: data/processed/sf_liquefaction_hazard.gpkg
+  processed_dir: data/processed
+  outputs_dir: outputs
+  hazus_bridge_fragility: data/raw/hazus/bridge_fragility_hazus_6_1.csv
+  hazus_building_fragility: data/raw/hazus/building_fragility_hazus_6_1.csv

@@ -53,15 +53,17 @@ usage 89 → 0 with arrivals identical to baseline and zero stuck events.
 
 ## Applicability to San Francisco
 
-The contract is network-agnostic, but the **link IDs are not**. For
-`scenarios/Simulation_SF/`:
+The contract is network-agnostic, but the **link IDs are not**. For the seismic
+study inputs:
 
-- Every `link_id` must be a real Bay Area MATSim link ID from
-  `san_francisco_network.xml.gz`; the converter fails fast on unknown IDs.
+- Every `link_id` must be present in the user-clipped
+  `data/raw/matsim/sf_network.xml.gz`.
 - The Sioux Falls `damage-sample.csv` cannot be reused — its IDs (`8_9`,
   `10_11`, ...) do not exist in the SF network.
-- No SF damage file exists yet. Generate one with SF link IDs (e.g. from an
-  external shake-map/link-fragility model) before running an SF quake.
+- The existing `scenarios/Simulation_SF/san_francisco_config-2026.xml` still
+  loads the original regional network and population. Confirm or update the
+  active MATSim config to use the matching network/plans before applying
+  damage. The seismic pipeline has not generated an SF damage file yet.
 - Target **through-links** for closure tests, not destination links: arrival
   happens on link entry, so closing a final link looks vacuous.
 - At SF scale an iteration is much heavier than Sioux Falls (~16 min / ~0.8 GB

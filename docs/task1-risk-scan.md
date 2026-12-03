@@ -6,6 +6,13 @@
 **Out of scope:** earthquake hazard generation assumptions (input data is taken as given).
 **Status of this document:** audit only. No production code was changed by this task. This document is the only deliverable.
 
+**Current-status note (2026-12-03):** This audit predates preparation of the
+seismic source layers and clipped study inputs. For their current paths, CRS,
+implementation status, and remaining tasks, use
+[`docs/seismic-pipeline-handoff.md`](seismic-pipeline-handoff.md). The audit's
+statements about no generated SF damage CSV and no SF hospital CSV remain
+current.
+
 **Bottom line:** the repository is **not yet ready for a valid San Francisco damage/AV comparison**. Two confirmed redirect defects break the SF path (activity-type mismatch and departure timing), the AV-share comparison changes the routing regime at `avShare = 0`, and the hospital metric does not measure verified hospital arrival. In addition, no SF damage CSV or SF hospital CSV exists. Existing `output/sweep` results are dated 2026-10-14 and are illustrative only; they are not fresh SF damage/AV results.
 
 ---

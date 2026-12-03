@@ -1,8 +1,3 @@
-"""
-Python file to clip the previous SF bay area matsim network to the 
-extents of the City of San Francisco. 
-"""
-
 import gzip
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -10,40 +5,80 @@ from pathlib import Path
 import geopandas as gpd
 import networkx as nx
 import numpy as np
+from pyproj import CRS
 from scipy.spatial import cKDTree
 from shapely.geometry import Point
 
 # --- Configuration ---
-ALLOW_EXTRAZONAL_TRIPS = True  # False = intra-SF trips only; True = snap external trips to SF border cordon links
-NETWORK_CRS = "EPSG:26910"     # eqasim-california uses NAD83 / UTM Zone 10N (meters)
+ALLOW_EXTRAZONAL_TRIPS = True  # False = intra-SF only; True = snap external trips to SF border cordon links
 BUFFER_METERS = 300.0          # Preserves Bay Bridge & Golden Gate toll plaza approaches
 
 RAW_DIR = Path("data") / "raw" / "matsim"
-COUNTIES_PATH = RAW_DIR / "bay_area_counties.geojson"
-SF_BOUNDARY_OUT = RAW_DIR / "sf_boundary.geojson"
-BAY_NET_IN = RAW_DIR / "bay_area_network.xml.gz"
-BAY_PLANS_IN = RAW_DIR / "bay_area_plans.xml.gz"
+SF_BOUNDARY_PATH = RAW_DIR / "sf_boundary.geojson"
+BAY_NET_IN = RAW_DIR / "san_francisco_network.xml.gz"
+BAY_PLANS_IN = RAW_DIR / "san_francisco_population.xml.gz"
 SF_NET_OUT = RAW_DIR / "sf_network.xml.gz"
 SF_PLANS_OUT = RAW_DIR / "sf_plans.xml.gz"
 
 
-def extract_sf_boundary() -> gpd.GeoDataFrame:
-    counties = gpd.read_file(COUNTIES_PATH)
-    name_col = next(c for c in counties.columns if "county" in c.lower() or "name" in c.lower())
-    sf = counties[counties[name_col].str.contains("San Francisco", case=False, na=False)].copy()
-    sf = sf.to_crs(NETWORK_CRS)
-    # Dissolve into a single polygon and exclude Farallon Islands (x < 535000)
-    sf = sf.explode(index_parts=False)
-    sf = sf[sf.geometry.centroid.x > 535000].dissolve()
-    sf.to_file(SF_BOUNDARY_OUT, driver="GeoJSON")
-    return sf
+def detect_network_crs(root: ET.Element) -> str:
+    """Read CRS from MATSim network attributes, or infer from SF/Bay Area coordinate bounds."""
+    for attr in root.findall(".//attribute"):
+        if attr.attrib.get("name") == "coordinateReferenceSystem" and attr.text:
+            text = attr.text.strip()
+            if text.upper().startswith("EPSG:"):
+                return text.upper()
+
+    # Fallback: infer from sample node coordinates
+    sample_nodes = root.findall(".//node")[:500]
+    xs = [float(n.attrib["x"]) for n in sample_nodes]
+    ys = [float(n.attrib["y"]) for n in sample_nodes]
+    mx, my = float(np.median(xs)), float(np.median(ys))
+
+    if -130 < mx < -115 and 32 < my < 43:
+        return "EPSG:4326"
+    if -400000 < mx < 0 and -200000 < my < 200000:
+        return "EPSG:3310"  # NAD83 / California Albers (meters)
+    if 450000 < mx < 700000 and 4050000 < my < 4300000:
+        return "EPSG:26910"  # NAD83 / UTM Zone 10N (meters)
+    if 5800000 < mx < 6300000 and 1900000 < my < 2350000:
+        return "EPSG:2227"  # NAD83 / California Zone 3 (US feet)
+    raise ValueError(f"Could not infer CRS from median node coordinates ({mx}, {my}).")
 
 
-def clip_network(sf_poly_buffered):
+def load_sf_polygon(target_crs: str):
+    sf_gdf = gpd.read_file(SF_BOUNDARY_PATH)
+    minx, miny, _, _ = sf_gdf.total_bounds
+    # Guard against GeoJSON files saved in EPSG:26910 without CRS metadata
+    if 500000 < minx < 600000 and 4100000 < miny < 4200000:
+        sf_gdf = sf_gdf.set_crs("EPSG:26910", allow_override=True)
+    elif -124 < minx < -121 and 36 < miny < 39:
+        sf_gdf = sf_gdf.set_crs("EPSG:4326", allow_override=True)
+
+    sf_reproj = sf_gdf.to_crs(target_crs)
+    sf_strict = sf_reproj.geometry.unary_union
+
+    # Scale buffer distance to match target CRS units (meters vs. US feet vs. degrees)
+    unit = CRS.from_user_input(target_crs).axis_info[0].unit_name.lower()
+    if "foot" in unit:
+        buffer_dist = BUFFER_METERS * 3.28084
+    elif "degree" in unit:
+        buffer_dist = BUFFER_METERS / 111000.0
+    else:
+        buffer_dist = BUFFER_METERS
+
+    return sf_strict, sf_strict.buffer(buffer_dist)
+
+
+def clip_network():
     print("Parsing Bay Area MATSim network...")
     with gzip.open(BAY_NET_IN, "rt", encoding="utf-8") as f:
         tree = ET.parse(f)
     root = tree.getroot()
+
+    net_crs = detect_network_crs(root)
+    print(f"Detected MATSim network CRS: {net_crs}")
+    sf_strict, sf_buffered = load_sf_polygon(net_crs)
 
     nodes_el = root.find("nodes")
     links_el = root.find("links")
@@ -54,7 +89,15 @@ def clip_network(sf_poly_buffered):
         nid = node.attrib["id"]
         x, y = float(node.attrib["x"]), float(node.attrib["y"])
         node_coords[nid] = (x, y)
-        node_in_sf[nid] = sf_poly_buffered.contains(Point(x, y))
+        node_in_sf[nid] = sf_buffered.contains(Point(x, y))
+
+    inside_count = sum(node_in_sf.values())
+    print(f"Nodes inside buffered SF boundary: {inside_count} / {len(node_coords)}")
+    if inside_count == 0:
+        raise RuntimeError(
+            f"0 nodes fell inside SF boundary in {net_crs}. "
+            f"SF bounds: {sf_buffered.bounds}"
+        )
 
     candidate_links = []
     G_car = nx.DiGraph()
@@ -66,7 +109,7 @@ def clip_network(sf_poly_buffered):
             if "car" in modes:
                 G_car.add_edge(u, v)
 
-    # Keep only the largest strongly connected component so MATSim routing never hits dead ends
+    print(f"Candidate links: {len(candidate_links)} | Car edges: {G_car.number_of_edges()}")
     largest_scc = max(nx.strongly_connected_components(G_car), key=len)
 
     kept_links = []
@@ -108,6 +151,7 @@ def clip_network(sf_poly_buffered):
 
     print(f"Saved {SF_NET_OUT}: {len(kept_node_ids)} nodes, {len(kept_links)} links.")
     return (
+        sf_strict,
         cKDTree(np.array(link_midpoints)),
         link_ids,
         cKDTree(np.array(cordon_midpoints or link_midpoints)),
@@ -171,8 +215,5 @@ def clip_plans(sf_poly_strict, all_tree, all_ids, cordon_tree, cordon_ids):
 
 
 if __name__ == "__main__":
-    sf_gdf = extract_sf_boundary()
-    sf_strict = sf_gdf.geometry.iloc[0]
-    sf_buffered = sf_strict.buffer(BUFFER_METERS)
-    all_tree, all_ids, cordon_tree, cordon_ids = clip_network(sf_buffered)
+    sf_strict, all_tree, all_ids, cordon_tree, cordon_ids = clip_network()
     clip_plans(sf_strict, all_tree, all_ids, cordon_tree, cordon_ids)

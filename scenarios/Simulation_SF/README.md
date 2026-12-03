@@ -58,6 +58,23 @@ choice.
 
 All `.xml.gz` files are the **original eqasim inputs**, unchanged.
 
+### Separate seismic-study network
+
+The roadway damage pipeline has a separate, user-prepared clipped network and
+plans pair under `data/raw/matsim/`:
+
+- `sf_network.xml.gz` is clipped to the CCSF study area and uses EPSG:2227
+  (US survey feet); MATSim XML does not store this CRS.
+- `sf_plans.xml.gz` contains 11,179 retained agents with extrazonal trips
+  enabled.
+
+These files are not replacements for the original regional files in this
+directory. The seismic pipeline derives a metric EPSG:26910 links layer for
+spatial calculations. Before running its eventual damage CSVs in MATSim,
+confirm that the active config loads the intended network and matching plans;
+the config in this directory still points to the original regional scenario.
+See [the seismic handoff](../../docs/seismic-pipeline-handoff.md).
+
 ### Input dimensions (verified by loading in MATSim 2026)
 
 | Item | Count |

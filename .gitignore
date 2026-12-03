@@ -1,6 +1,12 @@
 # extraneous folders 
 # agent-helpers/
 extra-data/
+/data/raw/*
+!/data/raw/README.md
+/data/processed/
+
+__pycache__/
+*.py[cod]
 
 *.class
 

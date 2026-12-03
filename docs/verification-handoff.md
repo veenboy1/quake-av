@@ -6,6 +6,8 @@ see `agent-helpers/MATSIM_AV_EARTHQUAKE_PLAN.md`; for the San Francisco data
 see [`docs/san-francisco-network.md`](san-francisco-network.md); for the
 migration details see
 [`scenarios/Simulation_SF/README.md`](../scenarios/Simulation_SF/README.md).
+For the separate in-progress seismic damage pipeline, see
+[`docs/seismic-pipeline-handoff.md`](seismic-pipeline-handoff.md).
 
 ---
 
@@ -135,7 +137,7 @@ These appear in a successful SF run and are **not** failures:
 | `Setting pathSizeLogitBeta different from zero is experimental` | Inherited eqasim scoring parameter; MATSim only logs it. |
 | `The first mode routing (= teleported mode) params that are explicitly defined clear the default ...` | Config defines teleported walk/bike/outside parameters explicitly; intended. |
 | `length=0.0 of link id ... may cause problems` | A handful of zero-length SF links from the original eqasim network; they do not stop the run. |
-| `coordinate transformation defined both in config and in input file: setting from input file will be used` | Input declares `Atlantis`; intended. |
+| `coordinate transformation defined both in config and in input file: setting from input file will be used` | Applies to the original regional eqasim input, which declares `Atlantis`; intended for that scenario only. The separate clipped seismic network is EPSG:2227 and is transformed to EPSG:26910 by the seismic pipeline. |
 | `'usePersonIdForMissingVehicleId' is deprecated` | Inherited eqasim config; harmless for fixed-route cars. |
 | `A terminally deprecated method in sun.misc.Unsafe ... com.google.inject...` / `Unsupported class file major version 69` / `ASM is probably out of date` | Guice's bundled ASM is older than Java 25. Stack-trace line numbers are missing, but the run completes. Upstream Guice issue, not project code. |
 | `Link ... too small: enlarge storage capacity ...` | Caused by the 1 % `storageCapacityFactor`; MATSim quietly raises very small storage capacities. Does not prevent completion. |

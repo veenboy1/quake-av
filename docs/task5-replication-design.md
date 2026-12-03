@@ -5,6 +5,12 @@
 **Scope:** review of `docs/sweep-regime.md` and the experimental comparison design; recommended scenario cells, replication, iteration selection, pairing, uncertainty reporting, and SF compute/storage budget.
 **Status:** design memo only. No San Francisco quake/AV cells have been run. The existing `output/sweep/` artifacts are Sioux Falls and illustrative only. The cost figures below are projections from the documented SF smoke test, not measured sweep results.
 
+**Current-status note (2026-12-03):** Since this memo was written, seismic
+source layers and a clipped SF network/plans pair have been prepared. The
+fragility, overlay, and damage-export stages are still incomplete. See
+[`docs/seismic-pipeline-handoff.md`](seismic-pipeline-handoff.md) for current
+dataset and pipeline status.
+
 ---
 
 ## 1. Bottom line

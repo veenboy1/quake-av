@@ -38,7 +38,7 @@ all project work is additive.
 | Sioux Falls build pipeline | `SiouxFallsNetworkConverter.java`, `SiouxFallsPopulationGenerator.java` | TNTP network → MATSim network; OD matrix → synthetic 1 % population + hospitals. |
 | Scenarios | `scenarios/equil/`, `scenarios/siouxfalls/`, `scenarios/Simulation_SF/` | Toy smoke test, 76-link benchmark, and the large eqasim San Francisco 1 % scenario. |
 | Sweep + analysis | `scripts/run_sweep.sh`, `scripts/analyze.py`, `scripts/sweep_compare.py`, `scripts/analysis.ipynb` | 6 AV shares × 5 seeds × {quake, no-quake}, plus metrics/plots. |
-| Documentation | `docs/` | Damage CSV contract, sweep design, SF network reference, verification handoff. |
+| Documentation | `docs/` | Damage CSV contract, sweep design, SF network reference, seismic pipeline handoff, verification handoff. |
 | Tests | `src/test/java/org/matsim/project/` | **40 tests**, including end-to-end runs and SF regressions. |
 
 The original eqasim config and input files are preserved unchanged. See
@@ -201,13 +201,23 @@ Key caveats:
   1 % sample. Raising them without a full population removes all congestion.
 - No SF damage or hospital CSV exists yet. `--damageFile` needs SF link IDs, and
   `--redirect` will fail fast because the default `--hospitals` file is Sioux
-  Falls.
+  Falls. Seismic source layers and a user-clipped SF network/plans pair are now
+  prepared, but the fragility, overlay, and Monte Carlo stages are incomplete;
+  no SF damage CSV has been generated.
 - `AvAssignment` ignores `carAvailability`/`hasLicense`; AVs are added only to
   links that already allow `car`; `truck` is not represented (no truck links).
 
 Full details:
 [`scenarios/Simulation_SF/README.md`](scenarios/Simulation_SF/README.md) and
 [`docs/san-francisco-network.md`](docs/san-francisco-network.md).
+
+The separate seismic-damage pipeline uses a clipped network at
+`data/raw/matsim/sf_network.xml.gz` (EPSG:2227) and pruned plans at
+`data/raw/matsim/sf_plans.xml.gz`. Task 1 converts network link geometry to
+EPSG:26910 before spatial operations. Start or resume this work with
+[`docs/seismic-pipeline-handoff.md`](docs/seismic-pipeline-handoff.md); detailed
+requirements are in
+[`agent-helpers/san_francisco_seismic_roadway_bridge_damage_pipeline_specification.md`](agent-helpers/san_francisco_seismic_roadway_bridge_damage_pipeline_specification.md).
 
 ---
 
@@ -253,8 +263,10 @@ src/test/...                       40 tests (one class per component + end-to-en
 scenarios/equil/                   100-agent smoke-test scenario
 scenarios/siouxfalls/              network, population, hospitals, config, damage sample + README
 scenarios/Simulation_SF/           eqasim SF 1% input data + MATSim 2026 config + README
-docs/                              damage-format.md (CSV contract), sweep-regime.md (design brief),
-                                   san-francisco-network.md (SF data reference), verification-handoff.md
+docs/                              damage-format.md, sweep-regime.md, san-francisco-network.md,
+                                   seismic-pipeline-handoff.md, verification-handoff.md
+data/                              raw/README.md (source provenance), sources.bib (BibTeX citations),
+                                   raw/ and processed/ (large local, git-ignored inputs/outputs)
 scripts/                           run_sweep.sh, analyze.py, analysis.ipynb, sweep_compare.py
 output/                            run outputs (git-ignored)
 agent-helpers/                     long-form plan + decision log + session history (git-ignored)
