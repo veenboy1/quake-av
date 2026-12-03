@@ -1,0 +1,125 @@
+% Bibliography for datasets and model references used by the San Francisco
+% seismic roadway and bridge damage pipeline.
+% Accessed: 2026-12-03. BibTeX keys are stable project-local identifiers.
+
+@misc{us_census_tigerweb_counties_2026,
+  author       = {{U.S. Census Bureau}},
+  title        = {{TIGERweb}: Counties and Equivalent Entities, Current},
+  year         = {2026},
+  howpublished = {TIGERweb REST services; San Francisco County, California (GEOID 06075)},
+  url          = {https://tigerweb.geo.census.gov/tigerwebmain/TIGERweb_counties_current.html},
+  note         = {Boundary retrieved from the State_County MapServer county layer as GeoJSON in WGS 84. Accessed 2026-12-03}
+}
+
+@misc{usgs_haywired_shakemap_2018,
+  author       = {{U.S. Geological Survey} and {Advanced National Seismic System}},
+  title        = {Advanced National Seismic System ({ANSS}) {ShakeMap}: HayWired {M}7.05 Scenario, Event haywiredm7.05_se},
+  year         = {2018},
+  date         = {2018-04-18},
+  howpublished = {ShakeMap scenario product, Map Version 33, Code Version 3.5},
+  url          = {https://earthquake.usgs.gov/product/shakemap-scenario/ushaywiredm7.05_se/us/1484100039013/download/metadata.html},
+  note         = {GIS archive includes PGA, PGV, MMI, and 5-percent-damped spectral acceleration at 0.3, 1.0, and 3.0 seconds. The project uses PGA, PSA03, and PSA10. Accessed 2026-12-03}
+}
+
+@article{aagaard2010hayward_part1,
+  author  = {Aagaard, Brad T. and Graves, Robert W. and Schwartz, David P. and Ponce, David A. and Graymer, Russell W.},
+  title   = {Ground-Motion Modeling of {Hayward} Fault Scenario Earthquakes, Part I: Construction of the Suite of Scenarios},
+  journal = {Bulletin of the Seismological Society of America},
+  volume  = {100},
+  number  = {6},
+  pages   = {2927--2944},
+  year    = {2010},
+  doi     = {10.1785/0120090324}
+}
+
+@article{aagaard2010hayward_part2,
+  author  = {Aagaard, Brad T. and Graves, Robert W. and Rodgers, Arthur and Brocher, Thomas M. and Simpson, Robert W. and Dreger, Douglas and Petersson, Nils A. and Larsen, Shawn C. and Ma, Su and Jachens, Robert C.},
+  title   = {Ground-Motion Modeling of {Hayward} Fault Scenario Earthquakes, Part II: Simulation of Long-Period and Broadband Ground Motions},
+  journal = {Bulletin of the Seismological Society of America},
+  volume  = {100},
+  number  = {6},
+  pages   = {2945--2977},
+  year    = {2010},
+  doi     = {10.1785/0120090325}
+}
+
+@misc{datasf_soil_liquefaction_hazard,
+  author       = {{City and County of San Francisco}},
+  title        = {Soil Liquefaction Hazard Zone},
+  year         = {2019},
+  howpublished = {DataSF open geospatial dataset, identifier i4t7-35u3},
+  url          = {https://data.sfgov.org/Geographic-Locations-and-Boundaries/Soil-Liquefaction-Hazard-Zone/i4t7-35u3},
+  note         = {Used for mapped High (H) and Very High (VH) zones. Hazard-zone classification, not a scenario-specific liquefaction probability surface. Accessed 2026-12-03}
+}
+
+@misc{datasf_building_footprints,
+  author       = {{City and County of San Francisco}},
+  title        = {Building Footprints},
+  year         = {2026},
+  howpublished = {DataSF open geospatial dataset, identifier ynuv-fyni},
+  url          = {https://data.sf.gov/Geographic-Locations-and-Boundaries/Building-Footprints/ynuv-fyni},
+  note         = {Downloaded building footprint geometry and attributes including parcel key mblr and median roof height. Dataset describes 177,023 footprints. Accessed 2026-12-03}
+}
+
+@misc{sf_assessor_secured_roll_2025_2026,
+  author       = {{San Francisco Office of the Assessor-Recorder}},
+  title        = {Secured Property Tax Data: Historical Secured Property Assessment Rolls},
+  year         = {2025},
+  howpublished = {City and County of San Francisco open data; fiscal-year 2025--2026 roll},
+  url          = {https://www.sf.gov/resource--secured-property-tax-data},
+  note         = {Project source file is the secured assessor roll export and includes parcel identifier and property characteristics. Verify the downloaded fiscal-year vintage against the original file metadata before publication. Accessed 2026-12-03}
+}
+
+@misc{fhwa_nbi_snbi_2026,
+  author       = {{Federal Highway Administration}},
+  title        = {2026 National Bridge Inventory Data Files: California},
+  year         = {2026},
+  howpublished = {FHWA National Bridge Inventory, SNBI JSON and Excel downloads},
+  url          = {https://www.fhwa.dot.gov/bridge/nbi/nbi_data_2026.cfm},
+  note         = {California statewide inventory (26,014 records on the download page). Project files: CA26.json and CA26.xlsx. The JSON uses nested Features and SpanSets. Accessed 2026-12-03}
+}
+
+@misc{fhwa_snbi_schema_2026,
+  author       = {{Federal Highway Administration}},
+  title        = {Specifications for the National Bridge Inventory ({SNBI}) and Submittal File Schema},
+  year         = {2026},
+  url          = {https://www.fhwa.dot.gov/bridge/snbi/schema.cfm},
+  note         = {Schema documentation for the JSON NBI submittal format. Accessed 2026-12-03}
+}
+
+@misc{eqasim_california,
+  author       = {{eqasim contributors}},
+  title        = {eqasim-california: An Open Agent-Based Scenario of Los Angeles and San Francisco Areas},
+  year         = {2021},
+  howpublished = {Software repository and scenario data},
+  url          = {https://github.com/eqasim-org/eqasim-california},
+  note         = {This project uses the San Francisco MATSim network and population scenario files distributed with the repository/scenario workflow. Local files identify the source scenario as eqasim 1.2.1 and a 1 percent sample. Accessed 2026-12-03}
+}
+
+@misc{cgs_liquefaction_index,
+  author       = {{California Geological Survey}},
+  title        = {Earthquake Zones of Required Investigation: Seismic Hazard Zone Map Index},
+  year         = {2024},
+  url          = {https://www.conservation.ca.gov/cgs/sh/eqzapp},
+  note         = {Auxiliary CGS GeoJSON in the project is an index/quadrangle layer and is not used as the liquefaction susceptibility polygon input. Accessed 2026-12-03}
+}
+
+@manual{fema_hazus_earthquake_6_1,
+  author       = {{Federal Emergency Management Agency}},
+  title        = {{Hazus} Earthquake Model Technical Manual, Version 6.1},
+  year         = {2024},
+  url          = {https://www.fema.gov/sites/default/files/documents/fema_hazus-earthquake-model-technical-manual-6-1.pdf},
+  note         = {Model documentation reference. The project-specific fragility parameter tables have not yet been acquired and validated. Accessed 2026-12-03}
+}
+
+@manual{fema_hazus_inventory_6_1,
+  author       = {{Federal Emergency Management Agency}},
+  title        = {{Hazus} Inventory Technical Manual, Version 6.1},
+  year         = {2024},
+  url          = {https://www.fema.gov/sites/default/files/documents/fema_hazus-inventory-technical-manual-6.1.pdf},
+  note         = {Reference for inventory classifications and asset attributes. Confirm version and publication date from the downloaded manual before final thesis citation. Accessed 2026-12-03}
+}
+
+% Pending user-prepared derivative: the clipped City and County of San Francisco
+% MATSim network. The regional eqasim network is cited above; add the derivative
+% processing citation/commit once the SF-only network is created.
