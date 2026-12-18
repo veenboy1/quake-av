@@ -1,10 +1,10 @@
 # San Francisco seismic pipeline handoff
 
-**Last updated:** 2026-12-03
+**Last updated:** 2026-12-04
 
 This is the restart point for future work on the San Francisco seismic roadway
-and bridge damage pipeline. It separates the prepared data from the analysis
-that remains to be implemented.
+and bridge damage pipeline. Tasks 1–5 have been implemented and run; the
+remaining work is source/assumption review and any requested model refinement.
 
 ## Start here
 
@@ -82,61 +82,72 @@ pruning/snapping workflow.
 
 ## Implemented versus pending
 
-### Implemented
+### Implemented and run
 
 - Raw source collection, derived GIS/CSV preparation, and provenance notes.
 - Task 1 MATSim link parsing and EPSG:2227 → EPSG:26910 link conversion.
+- Task 1 boundary-derived cordon node export (`sf_cordon_nodes.geojson`).
 - Road-class and road-name attribute extraction from MATSim link attributes.
 - Shared metric-CRS guard used by Tasks 2–4.
+- Task 4 liquefaction/PGA overlay implementation and parquet export.
+- Task 2 HWB fragility probabilities, road-class-filtered bridge-to-link
+  matches, and parameter class-proxy flags.
+- Task 3 full-city building CSM/roof-drift probabilities, two typology
+  sensitivity sets, and roadway debris cross-sections.
+- Task 5 fixed-seed Monte Carlo combination and p10/p50/p90 damage exports.
+- Building-to-assessor coverage QA report generator and generated report.
+- Pinned SimCenter DLML 3.2 parameter snapshot, with manifest and source audit.
+- FEMA 6.1 urban capacity parameter table and SHA-256 manifest.
 - Source citations in `data/sources.bib`.
 
-### Pending
+### Latest generated outputs
 
-- Task 1 cordon node identification/export. The current script writes
-  `sf_links.gpkg`; it does not generate `sf_cordon_nodes.geojson`.
-- Task 2 bridge fragility model, bridge-to-link assignment, and parquet output.
-- Task 3 building-to-parcel coverage/attribute QA, fragility model, roadway
-  cross-sections/debris impacts, and parquet output.
-- Task 4 liquefaction/PGA link overlay and parquet output.
-- Task 5 Monte Carlo combination, final damage CSVs, diagnostic report, and map.
-- End-to-end checks of output IDs against the clipped network and spatial
-  sanity maps.
-- Confirm assessor roll vintage and quantify parcel join coverage and missing
-  building attributes.
+- Task 2: 102 bridge-to-link rows, 100 unique bridges, 90 links, 10 HWB6
+  proxy rows; outputs `data/processed/bridge_fragility_curves.parquet` and
+  `bridge_link_matches.gpkg`.
+- Task 3: all 177,023 building footprints modeled in
+  `data/processed/building_fragility.parquet`, with 3,206 debris-link curves.
+  Direct-code sensitivity files contain 6,985 buildings and 309 debris-link
+  curves. Opaque, donor-imputed, blank, and unmatched construction fields use
+  deterministic inference; exact rules are in the source audit.
+- Task 4: 6,611 liquefaction overlay rows in
+  `data/processed/liquefaction_overlay.parquet`.
+- Task 5: `outputs/sf_damage_hayward_m7_p10.csv`, `_p50.csv`, `_p90.csv`,
+  `outputs/damage_summary_report.md`, and
+  `outputs/sf_damage_hayward_m7_map.png`. With 30 realizations and seed 42,
+  reported lane-km capacity loss is 429.83, 453.79, and 476.99 at p10, p50,
+  and p90. The report also compares direct-crosswalk and full-inventory
+  damaged-building/debris-link p10/p50/p90 counts.
 
-The numbered scripts for Tasks 2–5 are scaffolds and intentionally stop before
-estimating damage. They are not complete pipeline implementations. No damage
-CSVs have been generated.
+### Remaining review
 
-## Blocking model decisions
+- Visually review bridge matches and impact map, especially Bay and Golden
+  Gate approaches, plus validate the HWB class proxy assumptions.
+- The bridge inventory cannot resolve all HWB1–HWB28 subtype features; 10
+  matches use HWB6 as an explicit proxy. See the source audit.
+- Confirm assessor roll vintage and review the explicit code crosswalk and
+  occupancy/story inference assumptions.
+- Review the documented CSM reduced-spectrum assumptions and the project
+  year-to-design-level crosswalk before interpreting results as a FEMA-wide
+  building damage estimate.
 
-1. **Building intensity measure:** standard HAZUS structural building
-   fragilities are generally expressed using spectral displacement. The current
-   specification proposes Sa(0.3s)/Sa(1.0s). Choose and document a defensible
-   conversion or another model before computing building damage.
-2. **Fragility parameter sources:** configured bridge and building HAZUS CSV
-   tables do not exist yet. Acquire versioned, traceable source tables; do not
-   fill the paths with guessed or empty parameter values.
-3. **Bridge classification:** document how FHWA SNBI attributes and design era
-   map to HAZUS bridge classes. Preserve neighboring-county bridge records in
-   the corridor subset where they represent structures crossing the study
-   boundary.
-4. **Cordon sensitivity population:** the current plans file uses the true
-   toggle. Define what “snap external activities to gateway” means and how the
-   alternate false-toggle population is produced before claiming toggle
-   support.
+The QA report records 177,023 building footprints, 172,510 matched to an
+assessor parcel (97.5%), and 177,022 with positive footprint height. Among
+matched footprints, assessor fields are present for year built 97.6%, stories
+100.0%, construction type 92.7%, and use definition 100.0%. See
+[`building-parcel-qa.md`](building-parcel-qa.md) for full counts.
+
+Task 4 currently writes 6,611 link-level overlay rows to the ignored local
+`data/processed/liquefaction_overlay.parquet`. Cordon nodes were exported from
+the prepared metric network to `data/processed/sf_cordon_nodes.geojson` (16
+nodes), without rewriting the links layer.
 
 ## Suggested next work session
 
-1. Quantify assessor/building join coverage and missing height, year, story,
-   construction, and use fields. Save a short QA report with counts and
-   percentages.
-2. Resolve and cite the building intensity measure and HAZUS parameter tables.
-3. Implement Task 2 and validate bridge matching visually, especially the
-   Golden Gate and Bay Bridge approaches.
-4. Implement Tasks 3 and 4 against the already metric link layer.
-5. Implement Task 5 and produce the percentile CSVs/report/map only after
-   upstream outputs and parameter sources are validated.
+1. Review the current output map and bridge matches for spatial plausibility.
+2. Review the CSM, bridge-class proxy, and year crosswalk limitations in
+   [`hazus-parameter-source-audit.md`](hazus-parameter-source-audit.md).
+3. Confirm the assessor roll vintage when its source metadata is available.
 
 ## Relevant project files
 

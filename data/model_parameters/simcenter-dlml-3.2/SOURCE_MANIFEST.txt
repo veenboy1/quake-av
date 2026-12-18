@@ -1,0 +1,12 @@
+SimCenter Damage and Loss Model Library (DLML) 3.2
+Repository: https://github.com/NHERI-SimCenter/DamageAndLossModelLibrary
+Release commit: 869423b9ad21a8bfe5c40eee8db9eee13e4f61b9
+Files below are copied without modification from the installed wheel.
+SHA-256:
+4746c12744c9083c069ca161e5825de0d686d42ea4cdab7143d5e9ff75cbc505  seismic/building/portfolio/Hazus v6.1/fragility.csv
+87737f841fca3599ef4f65ed1caeb044b8243f49a70c89ebce9a704a501b2c9e  seismic/building/portfolio/Hazus v6.1/fragility.json
+1f1c03232b507394a17b6b22380a6fcf7cc748c71476e323467c4149df2bfee5  seismic/building/portfolio/Hazus v6.1/input_schema.json
+62c63fbdf94051ed7bdeae9ee283150050cce1ff61504f18d3796ff2e527954f  seismic/building/portfolio/Hazus v6.1/pelicun_config.py
+ebb48f2362765238102729f7b2f762910a6cf7f34c163cc12c555a6f8f975d62  seismic/transportation_network/portfolio/Hazus v5.1/fragility.csv
+3d2af5696ddbeac93c8a9534db587aaf44cdba8018d979ae93ec9913cf7cbec2  seismic/transportation_network/portfolio/Hazus v5.1/fragility.json
+829a99cc7989a332f731079ae8e0ce73de08be78281a13d2bc7df2e1c4b91d6e  seismic/transportation_network/portfolio/Hazus v5.1/pelicun_config.py

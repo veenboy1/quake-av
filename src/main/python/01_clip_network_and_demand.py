@@ -55,6 +55,29 @@ def load_network_links(path, source_crs: str, metric_crs: str) -> gpd.GeoDataFra
     return links
 
 
+def derive_cordon_nodes(links: gpd.GeoDataFrame, boundary: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
+    """Identify supplied network endpoints on links crossing the county boundary."""
+    if boundary.crs is None:
+        raise ValueError("Boundary has no CRS metadata")
+    boundary = boundary.to_crs(links.crs)
+    edge = boundary.geometry.union_all().boundary
+    crossing = links.loc[links.geometry.intersects(edge)]
+    node_rows = {}
+    for row in crossing.itertuples():
+        for node_id, point in ((row.from_node, row.geometry.coords[0]),
+                               (row.to_node, row.geometry.coords[-1])):
+            from shapely.geometry import Point
+            location = Point(point)
+            if edge.distance(location) <= 1.0:
+                node_rows[str(node_id)] = location
+    if not node_rows:
+        raise ValueError("No supplied link endpoints fall on the study boundary; cordon nodes not derived")
+    return gpd.GeoDataFrame(
+        {"node_id": list(node_rows), "geometry": list(node_rows.values())},
+        geometry="geometry", crs=links.crs,
+    )
+
+
 def main() -> None:
     cfg = load_config()
     paths = require_inputs(cfg, "network", "population", "boundary")
@@ -63,7 +86,12 @@ def main() -> None:
     require_metric_crs(links, cfg, "MATSim links")
     destination = output_path(cfg, "sf_links.gpkg")
     links.to_file(destination, layer="links", driver="GPKG", index=False)
+    boundary = gpd.read_file(paths["boundary"])
+    cordon = derive_cordon_nodes(links, boundary)
+    cordon_path = output_path(cfg, "sf_cordon_nodes.geojson")
+    cordon.to_file(cordon_path, driver="GeoJSON", index=False)
     print(f"Wrote {len(links):,} links in {cfg['crs_metric']} to {destination}")
+    print(f"Wrote {len(cordon):,} boundary-derived cordon nodes to {cordon_path}")
     print("The supplied sf_network.xml.gz and sf_plans.xml.gz are already clipped; "
           "network clipping and demand pruning are not repeated by this stage.")
 

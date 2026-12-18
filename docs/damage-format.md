@@ -61,9 +61,12 @@ study inputs:
 - The Sioux Falls `damage-sample.csv` cannot be reused — its IDs (`8_9`,
   `10_11`, ...) do not exist in the SF network.
 - The existing `scenarios/Simulation_SF/san_francisco_config-2026.xml` still
-  loads the original regional network and population. Confirm or update the
-  active MATSim config to use the matching network/plans before applying
-  damage. The seismic pipeline has not generated an SF damage file yet.
+  loads the original regional network and population. The generated seismic
+  CSVs target the separate clipped network and plans; configure a matching
+  MATSim run before applying damage.
+- Generated SF files are `outputs/sf_damage_hayward_m7_p10.csv`, `_p50.csv`,
+  and `_p90.csv`; source assumptions and limitations are in
+  `docs/hazus-parameter-source-audit.md`.
 - Target **through-links** for closure tests, not destination links: arrival
   happens on link entry, so closing a final link looks vacuous.
 - At SF scale an iteration is much heavier than Sioux Falls (~16 min / ~0.8 GB

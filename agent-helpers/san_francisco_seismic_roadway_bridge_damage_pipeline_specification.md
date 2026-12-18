@@ -10,8 +10,7 @@ realizations) and a diagnostic report/map.
 This specification describes the intended pipeline. The current implementation
 status and the exact next steps are maintained in
 [`docs/seismic-pipeline-handoff.md`](../docs/seismic-pipeline-handoff.md).
-The handoff document takes precedence when it clarifies which inputs are
-already prepared or which stages remain incomplete.
+The handoff document records generated outputs and current model limitations.
 
 ## Locked configuration
 
@@ -97,9 +96,12 @@ and interpret the nested `Features` and `SpanSets` fields. The prepared
 corridor subset is in `sf_nbi_corridor.json` and
 `sf_nbi_corridor.gpkg`.
 
-Map bridge attributes to documented HAZUS classes and fragility curves; sample
-PGA and Sa(1.0s); compute damage-state exceedance probabilities; then match to
-EPSG:26910 MATSim links within 25 m. With road-class filtering enabled, match
+Use the DLML 3.2 HWB1–HWB28 Sa(1.0s) fragility tables. The local SNBI subset
+supports pre/post-1975 era, bridge length, and span count; use HWB1/2 for
+longer structures, HWB3/4 for single-span structures, and flagged HWB6 proxy
+for remaining types. Sample Sa(1.0s), compute damage-state exceedance
+probabilities, then match to EPSG:26910 MATSim links within 25 m. With
+road-class filtering enabled, match
 highway structures to appropriate `motorway`, `motorway_link`, `trunk`, or
 `trunk_link` candidates so damage does not spill onto surface streets below
 viaducts. Export per-link curves to
@@ -109,10 +111,17 @@ viaducts. Export per-link curves to
 
 File: `src/main/python/03_building_debris.py`.
 
-Join footprints to the assessor roll by normalized parcel key. Use footprint
-height when valid; otherwise use stories × 3.5 m. Assign a documented building
-typology and obtain site Sa(0.3s) for buildings up to 3 stories or Sa(1.0s)
-for taller buildings. Apply sourced structural fragility parameters.
+Join footprints to the assessor roll by normalized parcel key and apply the
+fallback and crosswalk rules in `docs/hazus-parameter-source-audit.md`. Map
+explicit construction codes first, then assign deterministic structural
+classes to opaque, blank, donor-imputed, or unmatched construction values.
+Use FEMA 6.1 capacity curves for the requested W1/W2, masonry, concrete, and
+steel archetypes, paired with the class/design-level DLML 3.2 HAZUS 6.1
+peak-roof-drift fragilities. Build a reduced demand spectrum from ShakeMap
+Sa(0.3s) and Sa(1.0s), iterate the CSM intersection, convert Sd to peak roof
+drift ratio, and evaluate the matching fragility curve. The capacity table,
+SHA-256, exact class decision tree, and limitations are in the source audit.
+This is a two-anchor scenario approximation, not a native-Sd fragility table.
 
 All roadway geometry must come from the EPSG:26910 link layer. Estimate
 roadway width as lanes × 3.5 m, excluding elevated decks from surface debris
@@ -166,11 +175,11 @@ lane-kilometers of capacity loss and export:
 
 ## Modeling decisions requiring documentation
 
-- HAZUS building structural fragility curves are generally expressed using
-  spectral displacement. The proposed use of ShakeMap Sa values needs a
-  defensible conversion or an explicitly selected alternative model; do not
-  invent a direct Sa-to-building-damage mapping.
-- Bridge and building HAZUS tables must have a traceable version and source.
-  Do not create or use placeholder parameter tables as if they were official.
+- Building estimates use the documented reduced two-anchor CSM described in
+  the source audit. Do not describe the DLML peak-roof-drift fragilities as
+  native-Sd tables.
+- Bridge HWB tables are from DLML's HAZUS 5.1 portfolio and are used under the
+  documented FEMA 5.1-to-6.1 unchanged-parameter comparison. Preserve that
+  provenance in future revisions.
 - The local DataSF liquefaction zone layer is a hazard-zone classification,
   not a scenario-specific probability surface.
